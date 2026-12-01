@@ -1,13 +1,18 @@
-"""FastAPI application: JSON API, redirect, and (later) the static UI."""
+"""FastAPI application: JSON API, redirect, and the static UI."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.database import init_db
 from app.routers import links, redirects
 from app.schemas import Health
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 @asynccontextmanager
@@ -30,9 +35,9 @@ app = FastAPI(
 
 
 @app.get("/", include_in_schema=False)
-def root() -> dict[str, str]:
-    """Placeholder until the static UI is mounted. Points at the useful URLs."""
-    return {"name": "Snip", "docs": "/docs", "health": "/api/health"}
+def index() -> FileResponse:
+    """The browser UI. The JSON API lives under /api and is documented at /docs."""
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/api/health", tags=["meta"], summary="Health check", response_model=Health)
@@ -41,5 +46,6 @@ def health() -> Health:
     return Health(status="ok")
 
 
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(links.router, prefix="/api")
 app.include_router(redirects.router)

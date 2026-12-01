@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Snip — URL shortener</title>
+    <meta name="description" content="Shorten a link and see every time someone opens it.">
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/styles.css?v=1">
+  </head>
+  <body>
+    <div class="page">
+      <header class="site-header">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M5 8h14l7 7v10H5z" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+            <path d="M19 8v7h7" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+            <path d="M9 23.5 22 10.5" stroke="#b8431f" stroke-width="1.6" stroke-linecap="round"></path>
+          </svg>
+          <div>
+            <p class="eyebrow">URL shortener</p>
+            <h1>Snip</h1>
+          </div>
+        </div>
+        <a class="docs-link" href="/docs">API docs</a>
+        <p class="lede">Turn a long URL into a short one, then see when it gets opened.</p>
+      </header>
+
+      <main>
+        <section class="card" aria-labelledby="shorten-heading">
+          <h2 id="shorten-heading">Shorten</h2>
+          <form id="create-form">
+            <label for="url">Long URL
+              <input
+                id="url"
+                name="url"
+                type="url"
+                required
+                maxlength="2048"
+                spellcheck="false"
+                autocomplete="url"
+                placeholder="https://example.com/articles/how-short-links-work"
+              >
+            </label>
+            <div class="composer-row">
+              <label for="alias">Custom alias
+                <input
+                  id="alias"
+                  name="alias"
+                  type="text"
+                  maxlength="32"
+                  spellcheck="false"
+                  autocomplete="off"
+                  pattern="[A-Za-z0-9][A-Za-z0-9_\-]{2,31}"
+                  title="3 to 32 characters: letters, numbers, hyphens, or underscores"
+                  placeholder="spring-launch"
+                  aria-describedby="alias-help"
+                >
+              </label>
+              <button id="submit" class="button" type="submit">Shorten</button>
+            </div>
+            <p id="alias-help" class="help">Leave the alias blank and Snip will pick a short code.</p>
+            <p id="form-error" class="error" role="alert" hidden></p>
+          </form>
+
+          <div id="result" class="ticket" hidden>
+            <p class="eyebrow">Short link</p>
+            <div class="ticket-row">
+              <a id="short-link" href=""></a>
+              <button id="copy" class="button button-small" type="button">Copy</button>
+            </div>
+            <p id="result-target" class="target"></p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="links-heading">
+          <div class="section-head">
+            <h2 id="links-heading">Links</h2>
+            <button id="refresh" class="ghost" type="button">Refresh</button>
+          </div>
+          <p id="list-status" class="help">Loading links…</p>
+          <div class="table-wrap" hidden>
+            <table>
+              <caption class="sr-only">Short links and click counts</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Code</th>
+                  <th scope="col">Clicks</th>
+                  <th scope="col">Destination</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="link-list"></tbody>
+            </table>
+          </div>
+          <div id="detail" class="detail" hidden></div>
+        </section>
+      </main>
+
+      <footer>
+        <p>
+          A click is recorded when someone follows the short link. Redirects stay
+          temporary, so a browser does not cache them and skip the count.
+        </p>
+      </footer>
+    </div>
+    <noscript>Snip needs JavaScript to shorten links in this page. The HTTP API works without it.</noscript>
+    <script src="/static/app.js?v=1" type="module"></script>
+  </body>
+</html>
