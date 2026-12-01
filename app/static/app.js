@@ -198,7 +198,15 @@ function askDelete(code) {
 }
 
 async function removeLink(code) {
-  const response = await fetch(`/api/links/${encodeURIComponent(code)}`, { method: "DELETE" });
+  let response;
+  try {
+    response = await fetch(`/api/links/${encodeURIComponent(code)}`, { method: "DELETE" });
+  } catch {
+    // fetch rejects when the browser never gets a response. Leave Confirm in place so they can retry.
+    listStatus.hidden = false;
+    listStatus.textContent = "Could not reach Snip, so the link was not deleted.";
+    return;
+  }
   if (!response.ok) {
     listStatus.hidden = false;
     listStatus.textContent = "Could not delete that link.";
