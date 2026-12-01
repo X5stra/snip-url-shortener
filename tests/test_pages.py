@@ -14,12 +14,15 @@ def test_home_page_offers_the_shortener(client) -> None:
 def test_static_assets_are_served(client) -> None:
     css = client.get("/static/styles.css")
     script = client.get("/static/app.js")
+    selection = client.get("/static/selection.js")
     icon = client.get("/static/favicon.svg")
 
     assert css.status_code == 200
     assert "text/css" in css.headers["content-type"]
     assert script.status_code == 200
     assert "javascript" in script.headers["content-type"]
+    assert selection.status_code == 200
+    assert "javascript" in selection.headers["content-type"]
     assert icon.status_code == 200
     assert "image/svg+xml" in icon.headers["content-type"]
 

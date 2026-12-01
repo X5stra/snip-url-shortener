@@ -1,5 +1,7 @@
 // Snip's page. User-controlled text is assigned with textContent, never innerHTML.
 
+import { isCurrentSelection } from "./selection.js";
+
 const form = document.querySelector("#create-form");
 const urlInput = document.querySelector("#url");
 const aliasInput = document.querySelector("#alias");
@@ -113,13 +115,15 @@ function showResult(link) {
 }
 
 async function loadLinks(selectCode) {
+  const selectionAtStart = selectedCode;
   listStatus.hidden = false;
   listStatus.textContent = "Loading links…";
   try {
     const response = await fetch("/api/links?limit=100", { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("load failed");
     links = await response.json();
-    if (selectCode) selectedCode = selectCode;
+    // Keep a click the user made while this list was loading.
+    if (selectCode && selectedCode === selectionAtStart) selectedCode = selectCode;
     if (selectedCode && !links.some((link) => link.code === selectedCode)) {
       selectedCode = null;
       detail.hidden = true;
@@ -230,16 +234,20 @@ async function selectLink(code) {
 }
 
 async function showDetail(code) {
+  if (!isCurrentSelection(code, selectedCode)) return;
   detail.hidden = false;
   detail.replaceChildren(paragraph("Loading clicks…"));
   try {
     const response = await fetch(`/api/links/${encodeURIComponent(code)}?recent=10`, {
       headers: { Accept: "application/json" },
     });
+    if (!isCurrentSelection(code, selectedCode)) return;
     if (!response.ok) throw new Error("missing");
     const body = await response.json();
+    if (!isCurrentSelection(code, selectedCode, body.code)) return;
     renderDetail(body);
   } catch {
+    if (!isCurrentSelection(code, selectedCode)) return;
     detail.replaceChildren(paragraph("Could not load clicks for this link."));
   }
 }

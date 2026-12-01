@@ -7,6 +7,7 @@ run:
 
 test:
 	$(PY) -m pytest
+	node --test tests/test_selection.mjs
 
 lint:
 	$(PY) -m ruff check .

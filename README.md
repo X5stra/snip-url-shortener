@@ -127,6 +127,7 @@ Unknown codes are **404**, including on the redirect. Alias rules: 3–32 charac
 
 ```bash
 pytest
+node --test tests/test_selection.mjs
 ruff check .
 ruff format --check .
 ```
