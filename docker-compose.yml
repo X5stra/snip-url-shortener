@@ -1,0 +1,13 @@
+services:
+  snip:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////data/snip.db
+    volumes:
+      - snip-data:/data
+    restart: unless-stopped
+
+volumes:
+  snip-data:
